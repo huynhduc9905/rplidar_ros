@@ -264,8 +264,8 @@ class RPlidarNode : public rclcpp::Node
         bool reverse_data = (!inverted && reversed) || (inverted && !reversed);
 
         // Convert filter angles to radians
-        float min_angle = -110.0 * M_PI / 180.0; // -120 degrees in radians
-        float max_angle =  110.0 * M_PI / 180.0; // 120 degrees in radians
+        float min_angle = -135.0 * M_PI / 180.0; // -135 degrees in radians
+        float max_angle =  135.0 * M_PI / 180.0; // 135 degrees in radians
 
         // Wrap the angle range to 0-360 degrees
         float wrapped_min_angle = fmod((min_angle + 2 * M_PI), 2 * M_PI);
