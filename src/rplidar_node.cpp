@@ -88,6 +88,8 @@ class RPlidarNode : public rclcpp::Node
         this->declare_parameter<std::string>("topic_name",std::string("scan"));
         this->declare_parameter<std::string>("scan_mode",std::string());
         this->declare_parameter<float>("scan_frequency",10);
+        this->declare_parameter<float>("min_angle", 0.0);
+        this->declare_parameter<float>("max_angle", 360.0);
         
         this->get_parameter_or<std::string>("channel_type", channel_type, "serial");
         this->get_parameter_or<std::string>("tcp_ip", tcp_ip, "192.168.0.7"); 
@@ -103,6 +105,8 @@ class RPlidarNode : public rclcpp::Node
         this->get_parameter_or<bool>("auto_standby", auto_standby, false);
         this->get_parameter_or<std::string>("topic_name", topic_name, "scan");
         this->get_parameter_or<std::string>("scan_mode", scan_mode, std::string());
+        this->get_parameter_or<float>("min_angle", min_angle, 0.0);
+        this->get_parameter_or<float>("max_angle", max_angle, 360.0);
         if(channel_type == "udp")
             this->get_parameter_or<float>("scan_frequency", scan_frequency, 20.0);
         else
@@ -264,12 +268,12 @@ class RPlidarNode : public rclcpp::Node
         bool reverse_data = (!inverted && reversed) || (inverted && !reversed);
 
         // Convert filter angles to radians
-        float min_angle = -135.0 * M_PI / 180.0; // -135 degrees in radians
-        float max_angle =  135.0 * M_PI / 180.0; // 135 degrees in radians
+        float min_angle_filter = min_angle * M_PI / 180.0; // -135 degrees in radians
+        float max_angle_filter =  max_angle * M_PI / 180.0; // 135 degrees in radians
 
         // Wrap the angle range to 0-360 degrees
-        float wrapped_min_angle = fmod((min_angle + 2 * M_PI), 2 * M_PI);
-        float wrapped_max_angle = fmod((max_angle + 2 * M_PI), 2 * M_PI);
+        float wrapped_min_angle = fmod((min_angle_filter + 2 * M_PI), 2 * M_PI);
+        float wrapped_max_angle = fmod((max_angle_filter + 2 * M_PI), 2 * M_PI);
 
         // Calculate indices for the valid angular range
         size_t min_index = static_cast<size_t>(wrapped_min_angle / scan_msg->angle_increment);
@@ -649,6 +653,8 @@ public:
     size_t angle_compensate_multiple = 1;//it stand of angle compensate at per 1 degree
     std::string scan_mode;
     float scan_frequency;
+    float min_angle;
+    float max_angle;
     /* State */
     bool is_scanning = false;
     bool is_slope = false;
