@@ -323,12 +323,12 @@ class RPlidarNode : public rclcpp::Node
         pub->publish(*scan_msg);
     }
 
-    // void slope_callback(const std_msgs::msg::Bool::SharedPtr msg)
-    // {
-    //     is_slope = msg->data;
-    //     // Log the received message
-    //     RCLCPP_INFO(this->get_logger(), "is_slope: %s", msg->data ? "true" : "false");
-    // }
+    void slope_callback(const std_msgs::msg::Bool::SharedPtr msg)
+    {
+        is_slope = msg->data;
+        // Log the received message
+        RCLCPP_INFO(this->get_logger(), "is_slope: %s", msg->data ? "true" : "false");
+    }
 
     // void clearGlobalCostmap()
     // {
@@ -506,10 +506,10 @@ public:
         }
 
         scan_pub = this->create_publisher<sensor_msgs::msg::LaserScan>(topic_name, rclcpp::QoS(rclcpp::KeepLast(10)));
-        // slope_sub = this->create_subscription<std_msgs::msg::Bool>(
-        //     "/binary_state",
-        //     rclcpp::QoS(10),  // QoS settings
-        //     std::bind(&RPlidarNode::slope_callback, this, std::placeholders::_1));
+        slope_sub = this->create_subscription<std_msgs::msg::Bool>(
+            "/binary_state",
+            rclcpp::QoS(10),  // QoS settings
+            std::bind(&RPlidarNode::slope_callback, this, std::placeholders::_1));
 
         // clear_costmap_client_ = this->create_client<nav2_msgs::srv::ClearEntireCostmap>("/global_costmap/clear_entirely_global_costmap");
 
@@ -628,7 +628,7 @@ public:
 
   private:
     rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_pub;
-    // rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr slope_sub;
+    rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr slope_sub;
     rclcpp::Service<std_srvs::srv::Empty>::SharedPtr start_motor_service;
     rclcpp::Service<std_srvs::srv::Empty>::SharedPtr stop_motor_service;
 
